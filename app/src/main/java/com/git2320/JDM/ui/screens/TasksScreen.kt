@@ -238,8 +238,7 @@ fun TasksScreen(
                     Icon(
                         Icons.Default.Lock,
                         contentDescription = null,
-                        tint = if (privateOnly) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.width(8.dp))

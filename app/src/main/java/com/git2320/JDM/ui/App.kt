@@ -216,7 +216,7 @@ private fun JdmBottomBar(current: String, onSelect: (String) -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
             .navigationBarsPadding(),
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -225,7 +225,7 @@ private fun JdmBottomBar(current: String, onSelect: (String) -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             items.forEach { item ->
@@ -237,20 +237,20 @@ private fun JdmBottomBar(current: String, onSelect: (String) -> Unit) {
                         .clip(RoundedCornerShape(16.dp))
                         .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
                         .clickable { onSelect(item.key) }
-                        .padding(vertical = 8.dp),
+                        .padding(vertical = 5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(
                         imageVector = item.icon,
                         contentDescription = item.label,
-                        tint = if (selected) Color.White else MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
-                        modifier = Modifier.size(23.dp)
+                        tint = if (selected) Color.White else MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                        modifier = Modifier.size(21.dp)
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = item.label,
                         color = contentColor,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                     )
                 }

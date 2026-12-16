@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -30,10 +31,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
@@ -52,6 +55,9 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.WifiOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -80,6 +86,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -135,6 +142,7 @@ private data class MenuAction(
 )
 
 @SuppressLint("SetJavaScriptEnabled")
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun BrowserScreen(
     pendingUrl: String?,
@@ -154,11 +162,13 @@ fun BrowserScreen(
     var progress by remember { mutableIntStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
     var detectedMedia by remember { mutableStateOf<String?>(null) }
+    var pageError by remember { mutableStateOf<String?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var showTabs by remember { mutableStateOf(false) }
     var showHowTo by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
@@ -275,6 +285,7 @@ fun BrowserScreen(
                             )
                             LaunchedEffect(Unit) {
                                 runCatching { focusRequester.requestFocus() }
+                                keyboardController?.show()
                             }
                         } else {
                             Text(
@@ -463,13 +474,12 @@ fun BrowserScreen(
             }
 
             // Web content card
-            Surface(
+            Box(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 3.dp
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surface)
             ) {
                 AndroidView(
                     modifier = Modifier.fillMaxSize(),
@@ -480,6 +490,7 @@ fun BrowserScreen(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
                             )
+                            setBackgroundColor(android.graphics.Color.WHITE)
                             settings.javaScriptEnabled = initialPrefs.browserJs
                             settings.domStorageEnabled = true
                             settings.databaseEnabled = true
@@ -527,7 +538,22 @@ fun BrowserScreen(
                                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                                     super.onPageStarted(view, url, favicon)
                                     if (url != null) currentUrl = url
+                                    pageError = null
+                                    pageTitle = ""
                                     progress = 1
+                                }
+
+                                override fun onReceivedError(
+                                    view: WebView?,
+                                    request: WebResourceRequest?,
+                                    error: WebResourceError?
+                                ) {
+                                    super.onReceivedError(view, request, error)
+                                    if (request?.isForMainFrame == true) {
+                                        progress = 0
+                                        pageError = error?.description?.toString() ?: "Unable to load page"
+                                        pageTitle = "Webpage not available"
+                                    }
                                 }
 
                                 override fun onPageFinished(view: WebView?, url: String?) {
@@ -536,7 +562,7 @@ fun BrowserScreen(
                                     if (url != null && url.startsWith("http")) {
                                         currentUrl = url
                                         address = url
-                                        pageTitle = view?.title.orEmpty()
+                                        if (pageError == null) pageTitle = view?.title.orEmpty()
                                         if (!Prefs.settings.value.privateMode) {
                                             val latest = HistoryRepo.items.value.firstOrNull()?.url
                                             if (latest != url) {
@@ -564,6 +590,59 @@ fun BrowserScreen(
                         }
                     }
                 )
+
+                val err = pageError
+                if (err != null) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.surface)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 18.dp, vertical = 20.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.WifiOff,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(40.dp)
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = "Webpage not available",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = "The webpage at $currentUrl could not be loaded because:",
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            lineHeight = 21.sp
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = err,
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        Button(
+                            onClick = {
+                                pageError = null
+                                pageTitle = ""
+                                webView?.reload()
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text("Retry", fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                        }
+                    }
+                }
             }
         }
 

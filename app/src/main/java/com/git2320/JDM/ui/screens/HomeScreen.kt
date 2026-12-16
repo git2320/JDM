@@ -188,7 +188,7 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(10.dp),
+                        .padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
@@ -197,7 +197,7 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -244,7 +244,7 @@ fun HomeScreen(
                     }
                     IconButton(
                         onClick = { submit() },
-                        modifier = Modifier.size(46.dp)
+                        modifier = Modifier.size(42.dp)
                     ) {
                         Icon(
                             Icons.AutoMirrored.Filled.Send,
@@ -261,8 +261,8 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 6.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(0.dp)
                 ) {
                     SUPPORTED_SITES.chunked(4).forEach { rowSites ->
                         Row(modifier = Modifier.fillMaxWidth()) {
@@ -272,14 +272,14 @@ fun HomeScreen(
                                         .weight(1f)
                                         .clip(RoundedCornerShape(12.dp))
                                         .clickable { onOpenBrowser(site.url) }
-                                        .padding(vertical = 8.dp, horizontal = 2.dp),
+                                        .padding(vertical = 5.dp, horizontal = 2.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    PlatformIcon(name = site.name, size = 48.dp)
-                                    Spacer(Modifier.height(6.dp))
+                                    PlatformIcon(name = site.name, size = 36.dp)
+                                    Spacer(Modifier.height(4.dp))
                                     Text(
                                         text = site.name,
-                                        fontSize = 12.sp,
+                                        fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
@@ -302,7 +302,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { onOpenHistory() }
-                            .padding(vertical = 15.dp, horizontal = 6.dp),
+                            .padding(vertical = 12.dp, horizontal = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
@@ -310,12 +310,12 @@ fun HomeScreen(
                             Icons.Default.History,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(7.dp))
                         Text(
                             "Web History",
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -333,7 +333,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clickable { onOpenBookmarks() }
-                            .padding(vertical = 15.dp, horizontal = 6.dp),
+                            .padding(vertical = 12.dp, horizontal = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
@@ -341,12 +341,12 @@ fun HomeScreen(
                             Icons.Default.Bookmark,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(20.dp)
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(7.dp))
                         Text(
                             "Bookmarks",
-                            fontSize = 16.sp,
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -404,30 +404,30 @@ fun HomeScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 20.dp),
+                            .padding(horizontal = 14.dp, vertical = 14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        EmptyDownloadsIllustration(modifier = Modifier.size(width = 190.dp, height = 140.dp))
-                        Spacer(Modifier.height(10.dp))
+                        EmptyDownloadsIllustration(modifier = Modifier.size(width = 170.dp, height = 116.dp))
+                        Spacer(Modifier.height(6.dp))
                         Text(
                             text = "You Don't Have Any Downloads",
-                            fontSize = 17.sp,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
                         )
                         Text(
                             text = "Go And Download Something!",
-                            fontSize = 15.sp,
+                            fontSize = 14.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
-                        Spacer(Modifier.height(14.dp))
+                        Spacer(Modifier.height(10.dp))
                         Button(
                             onClick = { showHowTo = true },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp),
+                                .height(48.dp),
                             shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.primary,
@@ -448,8 +448,8 @@ fun HomeScreen(
                                     modifier = Modifier.size(15.dp)
                                 )
                             }
-                            Spacer(Modifier.width(10.dp))
-                            Text("How To Download", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                            Spacer(Modifier.width(8.dp))
+                            Text("How To Download", fontSize = 15.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
