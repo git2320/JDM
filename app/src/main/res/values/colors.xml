@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="jdm_bg">#0B0D12</color>
-    <color name="jdm_red">#E11D48</color>
+    <color name="jdm_bg">#F2F3F7</color>
+    <color name="jdm_red">#F26A0F</color>
     <color name="white">#FFFFFF</color>
-    <color name="ic_launcher_background">#E11D48</color>
+    <color name="ic_launcher_background">#F26A0F</color>
 </resources>

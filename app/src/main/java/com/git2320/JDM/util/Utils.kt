@@ -56,6 +56,23 @@ fun formatDate(millis: Long): String {
     }
 }
 
+fun formatHistoryDate(millis: Long): String {
+    if (millis <= 0L) return ""
+    val cal = java.util.Calendar.getInstance()
+    cal.timeInMillis = millis
+    val day = cal.get(java.util.Calendar.DAY_OF_MONTH)
+    val suffix = when {
+        day in 11..13 -> "th"
+        day % 10 == 1 -> "st"
+        day % 10 == 2 -> "nd"
+        day % 10 == 3 -> "rd"
+        else -> "th"
+    }
+    val month = SimpleDateFormat("MMM", Locale.US).format(Date(millis))
+    val time = SimpleDateFormat("HH:mm", Locale.US).format(Date(millis))
+    return "$day$suffix $month ($time)"
+}
+
 fun sanitizeFileName(raw: String): String {
     val cleaned = raw
         .replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001F]"), "_")

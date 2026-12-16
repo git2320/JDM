@@ -2,26 +2,48 @@ package com.git2320.JDM.ui.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.NotificationImportant
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.SettingsSuggest
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,277 +54,474 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.git2320.JDM.BuildConfig
 import com.git2320.JDM.data.BookmarksRepo
 import com.git2320.JDM.data.DownloadsRepo
 import com.git2320.JDM.data.HistoryRepo
 import com.git2320.JDM.data.Prefs
+import com.git2320.JDM.ui.components.EditMark
+import com.git2320.JDM.ui.components.JdmCard
+import com.git2320.JDM.ui.components.SettingRow
+import com.git2320.JDM.ui.components.ToggleMark
 import com.git2320.JDM.util.downloadDir
-import com.git2320.JDM.util.formatBytes
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(
+    onOpenBrowserSettings: () -> Unit,
+    onOpenFiles: () -> Unit
+) {
     val context = LocalContext.current
     val settings by Prefs.settings.collectAsState()
-    var confirmAction by remember { mutableStateOf<String?>(null) }
+
+    var editName by remember { mutableStateOf(false) }
+    var editLanguage by remember { mutableStateOf(false) }
+    var editRegion by remember { mutableStateOf(false) }
+    var showFolder by remember { mutableStateOf(false) }
+    var showAdvanced by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 12.dp)
+            .padding(top = 10.dp, bottom = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "Settings",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
-        )
-
-        SettingsSection(title = "Appearance") {
-            Text("Theme", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("system" to "System", "dark" to "Dark", "light" to "Light").forEach { (key, label) ->
-                    FilterChip(
-                        selected = settings.theme == key,
-                        onClick = { Prefs.update { it.copy(theme = key) } },
-                        label = { Text(label) }
-                    )
+        // Profile card
+        JdmCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { editName = true }
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFEDE7FF)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Default.Person,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column {
+                        Text(
+                            text = settings.profileName,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Local profile",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-            }
-        }
-
-        SettingsSection(title = "Downloads") {
-            SwitchRow(
-                title = "Wi-Fi only",
-                subtitle = "Pause downloads until Wi-Fi or Ethernet is connected",
-                checked = settings.wifiOnly,
-                onChange = { value -> Prefs.update { it.copy(wifiOnly = value) } }
-            )
-            SliderSetting(
-                title = "Parallel downloads",
-                valueLabel = settings.maxParallel.toString(),
-                value = settings.maxParallel.toFloat(),
-                range = 1f..5f,
-                steps = 3,
-                onChange = { value -> Prefs.update { it.copy(maxParallel = value.roundToInt()) } }
-            )
-            SliderSetting(
-                title = "Retries per download",
-                valueLabel = settings.maxRetries.toString(),
-                value = settings.maxRetries.toFloat(),
-                range = 0f..10f,
-                steps = 9,
-                onChange = { value -> Prefs.update { it.copy(maxRetries = value.roundToInt()) } }
-            )
-            Text("Speed limit", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    0 to "Off",
-                    512 to "512 KB/s",
-                    1024 to "1 MB/s",
-                    2048 to "2 MB/s",
-                    5120 to "5 MB/s"
-                ).forEach { (limit, label) ->
-                    FilterChip(
-                        selected = settings.speedLimitKbps == limit,
-                        onClick = { Prefs.update { it.copy(speedLimitKbps = limit) } },
-                        label = { Text(label) }
-                    )
-                }
-            }
-        }
-
-        SettingsSection(title = "Browser") {
-            SwitchRow(
-                title = "JavaScript",
-                subtitle = "Allow sites to run scripts",
-                checked = settings.browserJs,
-                onChange = { value -> Prefs.update { it.copy(browserJs = value) } }
-            )
-            SwitchRow(
-                title = "Desktop site",
-                subtitle = "Request desktop versions of pages",
-                checked = settings.desktopMode,
-                onChange = { value -> Prefs.update { it.copy(desktopMode = value) } }
-            )
-            SwitchRow(
-                title = "Ad-block",
-                subtitle = "Block common ad and tracking hosts",
-                checked = settings.adblock,
-                onChange = { value -> Prefs.update { it.copy(adblock = value) } }
-            )
-            OutlinedTextField(
-                value = settings.homepage,
-                onValueChange = { value -> Prefs.update { it.copy(homepage = value) } },
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Home page") },
-                singleLine = true
-            )
-        }
-
-        SettingsSection(title = "Storage") {
-            Text(
-                text = downloadDir().absolutePath,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            val files = downloadDir().listFiles()?.filter { it.isFile && !it.name.startsWith(".") } ?: emptyList()
-            Text(
-                "${files.size} files • ${formatBytes(files.sumOf { it.length() })}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { confirmAction = "history" }) { Text("Clear history") }
-                TextButton(onClick = { confirmAction = "bookmarks" }) { Text("Clear bookmarks") }
-                TextButton(onClick = { confirmAction = "downloads" }) { Text("Clear download records") }
-            }
-        }
-
-        SettingsSection(title = "About") {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("JDM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
-                        "Version ${BuildConfig.VERSION_NAME}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = "Manage your downloads, bookmarks, history and preferences in one place on this device.",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 19.sp
                     )
+                    Spacer(Modifier.height(12.dp))
+                    Button(
+                        onClick = onOpenFiles,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Open File Manager", fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    }
                 }
-                Text(
-                    "Universal media downloader",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
-            Text(
-                "Analyzes pages with an embedded Python extraction engine and saves files in app storage. Video with separate audio is merged on-device into MP4.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        }
+
+        // Application Settings
+        SettingsSectionCard(title = "Application Settings") {
+            SettingRow(
+                icon = Icons.Default.Folder,
+                title = "Download Location",
+                onClick = onOpenFiles
+            )
+            SettingRow(
+                icon = Icons.Default.Language,
+                title = "Application Language",
+                onClick = { editLanguage = true }
+            )
+            SettingRow(
+                icon = Icons.Default.DarkMode,
+                title = "Enable Dark UI Mode",
+                onClick = {
+                    val nextTheme = if (settings.theme == "dark") "light" else "dark"
+                    Prefs.update { it.copy(theme = nextTheme) }
+                },
+                trailing = { ToggleMark(checked = settings.theme == "dark") }
+            )
+            SectionDivider()
+            SettingRow(
+                icon = Icons.Default.Tune,
+                title = "Preferred Content Region",
+                onClick = { editRegion = true }
+            )
+            SettingRow(
+                icon = Icons.Default.SettingsSuggest,
+                title = "Enable Daily Suggestions",
+                onClick = { Prefs.update { it.copy(dailySuggestions = !it.dailySuggestions) } },
+                trailing = { ToggleMark(checked = settings.dailySuggestions) }
             )
         }
 
-        Spacer(Modifier.padding(8.dp))
+        // Download Settings
+        SettingsSectionCard(title = "Download Settings") {
+            SettingRow(
+                icon = Icons.Default.Folder,
+                title = "Default Download Folder",
+                onClick = { showFolder = true }
+            )
+            SettingRow(
+                icon = Icons.Default.NotificationImportant,
+                title = "Hide Task Notifications",
+                onClick = { Prefs.update { it.copy(hideTaskNotifications = !it.hideTaskNotifications) } },
+                trailing = { ToggleMark(checked = settings.hideTaskNotifications) }
+            )
+            SettingRow(
+                icon = Icons.Default.Wifi,
+                title = "Wi-Fi Only Downloads",
+                onClick = { Prefs.update { it.copy(wifiOnly = !it.wifiOnly) } },
+                trailing = { ToggleMark(checked = settings.wifiOnly) }
+            )
+            SettingRow(
+                icon = Icons.Default.TouchApp,
+                title = "Single Click To Open",
+                onClick = { Prefs.update { it.copy(singleClickOpen = !it.singleClickOpen) } },
+                trailing = { ToggleMark(checked = settings.singleClickOpen) }
+            )
+            SettingRow(
+                icon = Icons.Default.VolumeUp,
+                title = "Play Notification Sound",
+                onClick = { Prefs.update { it.copy(playNotificationSound = !it.playNotificationSound) } },
+                trailing = { ToggleMark(checked = settings.playNotificationSound) }
+            )
+            SectionDivider()
+            SettingRow(
+                icon = Icons.Default.SettingsSuggest,
+                title = "Other Advanced Settings",
+                onClick = { showAdvanced = true }
+            )
+        }
+
+        // Browser settings shortcut card
+        SettingsSectionCard(title = "Browser Settings") {
+            SettingRow(
+                icon = Icons.Default.Bookmarks,
+                title = "Browser Settings",
+                onClick = onOpenBrowserSettings
+            )
+        }
     }
 
-    val action = confirmAction
-    if (action != null) {
-        val (title, message) = when (action) {
-            "history" -> "Clear history" to "Remove all browsing history?"
-            "bookmarks" -> "Clear bookmarks" to "Remove all saved bookmarks?"
-            else -> "Clear download records" to "Remove finished and paused download records? Files on the device are kept."
-        }
+    if (editName) {
+        var value by remember { mutableStateOf(settings.profileName) }
         AlertDialog(
-            onDismissRequest = { confirmAction = null },
-            title = { Text(title) },
-            text = { Text(message) },
+            onDismissRequest = { editName = false },
+            title = { Text("Profile Name") },
+            text = {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = { value = it },
+                    label = { Text("Your Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
-                    when (action) {
-                        "history" -> HistoryRepo.clear()
-                        "bookmarks" -> BookmarksRepo.clear()
-                        "downloads" -> {
+                    val next = value.trim().ifBlank { "Your Name" }
+                    Prefs.update { it.copy(profileName = next) }
+                    editName = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editName = false }) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (editLanguage) {
+        ChoiceDialog(
+            title = "Application Language",
+            options = listOf("English", "System default"),
+            selected = settings.language,
+            onSelect = { choice ->
+                Prefs.update { it.copy(language = choice) }
+                editLanguage = false
+            },
+            onDismiss = { editLanguage = false }
+        )
+    }
+
+    if (editRegion) {
+        ChoiceDialog(
+            title = "Preferred Content Region",
+            options = listOf("Global", "India", "United States", "United Kingdom", "Canada", "Australia"),
+            selected = settings.contentRegion,
+            onSelect = { choice ->
+                Prefs.update { it.copy(contentRegion = choice) }
+                editRegion = false
+            },
+            onDismiss = { editRegion = false }
+        )
+    }
+
+    if (showFolder) {
+        AlertDialog(
+            onDismissRequest = { showFolder = false },
+            title = { Text("Default Download Folder") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Downloaded files are saved in:",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        downloadDir().absolutePath,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showFolder = false
+                    onOpenFiles()
+                }) { Text("Open Files") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFolder = false }) { Text("Close") }
+            }
+        )
+    }
+
+    if (showAdvanced) {
+        var parallel by remember { mutableStateOf(settings.maxParallel.toFloat()) }
+        var retries by remember { mutableStateOf(settings.maxRetries.toFloat()) }
+        AlertDialog(
+            onDismissRequest = { showAdvanced = false },
+            title = { Text("Other Advanced Settings") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Parallel downloads",
+                            modifier = Modifier.weight(1f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            parallel.roundToInt().toString(),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                    }
+                    Slider(
+                        value = parallel,
+                        onValueChange = {
+                            parallel = it
+                            Prefs.update { p -> p.copy(maxParallel = it.roundToInt().coerceIn(1, 5)) }
+                        },
+                        valueRange = 1f..5f,
+                        steps = 3
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "Retries per download",
+                            modifier = Modifier.weight(1f),
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            retries.roundToInt().toString(),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                    }
+                    Slider(
+                        value = retries,
+                        onValueChange = {
+                            retries = it
+                            Prefs.update { p -> p.copy(maxRetries = it.roundToInt().coerceIn(0, 10)) }
+                        },
+                        valueRange = 0f..10f,
+                        steps = 9
+                    )
+                    Text("Speed limit", fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(
+                            0 to "Off",
+                            512 to "512 KB/s",
+                            1024 to "1 MB/s",
+                            2048 to "2 MB/s",
+                            5120 to "5 MB/s"
+                        ).forEach { (limit, label) ->
+                            FilterChip(
+                                selected = settings.speedLimitKbps == limit,
+                                onClick = { Prefs.update { it.copy(speedLimitKbps = limit) } },
+                                label = { Text(label, fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        TextButton(
+                            onClick = {
+                                HistoryRepo.clear()
+                                Toast.makeText(context, "History cleared", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Clear History", fontSize = 12.sp) }
+                        TextButton(
+                            onClick = {
+                                BookmarksRepo.clear()
+                                Toast.makeText(context, "Bookmarks cleared", Toast.LENGTH_SHORT).show()
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Clear Bookmarks", fontSize = 12.sp) }
+                    }
+                    TextButton(
+                        onClick = {
                             DownloadsRepo.items.value
                                 .filter { !it.isActive }
                                 .forEach { DownloadsRepo.delete(it.id) }
                             DownloadsRepo.refresh()
-                        }
-                    }
-                    confirmAction = null
-                    Toast.makeText(context, "Done", Toast.LENGTH_SHORT).show()
-                }) { Text("Confirm") }
+                            Toast.makeText(context, "Records cleared", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Clear Download Records", fontSize = 12.sp) }
+                    Text(
+                        "JDM ${BuildConfig.VERSION_NAME} • Universal media downloader",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             },
-            dismissButton = {
-                TextButton(onClick = { confirmAction = null }) { Text("Cancel") }
+            confirmButton = {
+                TextButton(onClick = { showAdvanced = false }) { Text("Close") }
             }
         )
     }
 }
 
 @Composable
-private fun SettingsSection(title: String, content: @Composable () -> Unit) {
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+private fun SettingsSectionCard(title: String, content: @Composable () -> Unit) {
+    JdmCard(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(18.dp)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 13.dp),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
             )
-            content()
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                content()
+            }
         }
     }
 }
 
 @Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Spacer(Modifier.width(8.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
+private fun SectionDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+        color = MaterialTheme.colorScheme.outline
+    )
 }
 
 @Composable
-private fun SliderSetting(
+private fun ChoiceDialog(
     title: String,
-    valueLabel: String,
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    steps: Int,
-    onChange: (Float) -> Unit
+    options: List<String>,
+    selected: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
 ) {
-    Column {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                title,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                valueLabel,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { option ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(option) }
+                            .padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = option,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        ToggleMark(checked = option == selected)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Close") }
         }
-        Slider(
-            value = value,
-            onValueChange = onChange,
-            valueRange = range,
-            steps = steps
-        )
-    }
+    )
 }

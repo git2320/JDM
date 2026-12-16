@@ -22,7 +22,33 @@ class JdmApp : Application() {
         DownloadsRepo.refresh()
         BookmarksRepo.refresh()
         HistoryRepo.refresh()
+        seedBookmarks()
         DownloadEngine.init(this)
+    }
+
+    private fun seedBookmarks() {
+        if (BookmarksRepo.items.value.isNotEmpty()) return
+        val defaults = listOf(
+            "Google" to "https://google.com/",
+            "Bing" to "https://bing.com/",
+            "Yahoo" to "https://yahoo.com/",
+            "DuckDuckGo" to "https://duckduckgo.com/",
+            "Wikipedia" to "https://wikipedia.org/",
+            "YouTube" to "https://m.youtube.com/",
+            "Facebook" to "https://m.facebook.com/",
+            "Instagram" to "https://www.instagram.com/",
+            "WhatsApp" to "https://web.whatsapp.com/",
+            "YT Music" to "https://music.youtube.com/",
+            "SoundCloud" to "https://soundcloud.com/",
+            "Pinterest" to "https://www.pinterest.com/",
+            "TikTok" to "https://www.tiktok.com/",
+            "Dailymotion" to "https://www.dailymotion.com/",
+            "Reddit" to "https://www.reddit.com/",
+            "X.com" to "https://x.com/",
+            "TED Talks" to "https://www.ted.com/",
+            "GitHub" to "https://github.com/"
+        )
+        defaults.forEach { (title, url) -> BookmarksRepo.add(title, url) }
     }
 
     companion object {
