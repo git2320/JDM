@@ -188,7 +188,11 @@ private fun DownloadCard(
             val speed = formatSpeed(item.speedBps)
             if (speed.isNotBlank()) append(" • ").append(speed)
         }
-        DownloadStatus.PAUSED -> if (item.error == DownloadEngine.WIFI_WAIT) item.error else "Paused • ${formatBytes(item.bytesDownloaded)}"
+        DownloadStatus.PAUSED -> if (item.error == DownloadEngine.WIFI_WAIT) {
+            item.error ?: DownloadEngine.WIFI_WAIT
+        } else {
+            "Paused • ${formatBytes(item.bytesDownloaded)}"
+        }
         DownloadStatus.MERGING -> "Merging video and audio…"
         DownloadStatus.COMPLETED -> "Completed • ${formatBytes(item.totalBytes)}"
         DownloadStatus.FAILED -> item.error ?: "Failed"

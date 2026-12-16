@@ -63,10 +63,13 @@ kotlin {
     }
 }
 
-python {
-    buildPython("python3")
-    pip {
-        install("yt-dlp")
+chaquopy {
+    defaultConfig {
+        version = "3.12"
+        buildPython("python3")
+        pip {
+            install("yt-dlp")
+        }
     }
 }
 
