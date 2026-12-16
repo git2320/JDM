@@ -7,15 +7,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Delete
@@ -56,6 +59,7 @@ import com.git2320.JDM.util.isMediaFile
 import com.git2320.JDM.util.mediaTypeForExtension
 import com.git2320.JDM.util.openFileExternally
 import com.git2320.JDM.util.shareFile
+import com.git2320.JDM.ui.components.CircleIconButton
 import java.io.File
 
 private data class FileCategory(val key: String, val label: String)
@@ -72,7 +76,7 @@ private val FILE_CATEGORIES = listOf(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilesScreen(onPlayFile: (File) -> Unit) {
+fun FilesScreen(onBack: () -> Unit = {}, onPlayFile: (File) -> Unit) {
     val context = LocalContext.current
     var files by remember { mutableStateOf<List<File>>(emptyList()) }
     var category by remember { mutableStateOf("all") }
@@ -99,6 +103,12 @@ fun FilesScreen(onPlayFile: (File) -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            CircleIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Back",
+                onClick = onBack
+            )
+            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Files",
