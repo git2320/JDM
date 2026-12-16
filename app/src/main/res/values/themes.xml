@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.JDM" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/jdm_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">@color/jdm_red</item>
+    </style>
+
+    <style name="Theme.JDM.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/jdm_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.JDM</item>
+    </style>
+</resources>
