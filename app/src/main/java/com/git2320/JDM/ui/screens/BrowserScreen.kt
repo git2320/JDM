@@ -112,11 +112,11 @@ private fun isAdHost(host: String): Boolean {
 @Composable
 fun BrowserScreen(onSendToHome: (String) -> Unit) {
     val context = LocalContext.current
-    val settings by Prefs.settings.collectAsState()
+    val prefs by Prefs.settings.collectAsState()
 
     var webView by remember { mutableStateOf<WebView?>(null) }
-    var address by remember { mutableStateOf(settings.homepage) }
-    var currentUrl by remember { mutableStateOf(settings.homepage) }
+    var address by remember { mutableStateOf(prefs.homepage) }
+    var currentUrl by remember { mutableStateOf(prefs.homepage) }
     var pageTitle by remember { mutableStateOf("") }
     var progress by remember { mutableIntStateOf(0) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -202,22 +202,22 @@ fun BrowserScreen(onSendToHome: (String) -> Unit) {
                             text = { Text("Home page") },
                             onClick = {
                                 menuOpen = false
-                                loadUrl(settings.homepage)
+                                loadUrl(prefs.homepage)
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(if (settings.browserJs) "Disable JavaScript" else "Enable JavaScript") },
+                            text = { Text(if (prefs.browserJs) "Disable JavaScript" else "Enable JavaScript") },
                             onClick = {
-                                val next = !settings.browserJs
+                                val next = !prefs.browserJs
                                 Prefs.update { it.copy(browserJs = next) }
                                 webView?.settings?.javaScriptEnabled = next
                                 menuOpen = false
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(if (settings.desktopMode) "Mobile site" else "Desktop site") },
+                            text = { Text(if (prefs.desktopMode) "Mobile site" else "Desktop site") },
                             onClick = {
-                                val next = !settings.desktopMode
+                                val next = !prefs.desktopMode
                                 Prefs.update { it.copy(desktopMode = next) }
                                 webView?.settings?.userAgentString = if (next) DESKTOP_UA else MOBILE_UA
                                 webView?.reload()
@@ -225,9 +225,9 @@ fun BrowserScreen(onSendToHome: (String) -> Unit) {
                             }
                         )
                         DropdownMenuItem(
-                            text = { Text(if (settings.adblock) "Disable ad-block" else "Enable ad-block") },
+                            text = { Text(if (prefs.adblock) "Disable ad-block" else "Enable ad-block") },
                             onClick = {
-                                Prefs.update { it.copy(adblock = !settings.adblock) }
+                                Prefs.update { it.copy(adblock = !prefs.adblock) }
                                 menuOpen = false
                             }
                         )
